@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm 50 Từ Vựng: Văn hóa, Nghệ thuật, Tâm linh & K-Pop</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f4f7f6; 
+            color: #333; 
+            margin: 0; 
+            padding: 20px; 
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { text-align: center; color: #2c3e50; font-size: 1.8em; margin-bottom: 20px; line-height: 1.4;}
+        
+        /* Bảng điểm ghim trên cùng */
+        .score-banner {
+            position: sticky;
+            top: 10px;
+            background: #8e44ad;
+            color: #fff;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            z-index: 100;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Thẻ chứa từng câu hỏi */
+        .question-card { 
+            background: #fff; 
+            border-radius: 12px; 
+            padding: 25px; 
+            margin-bottom: 25px; 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08); 
+            border-top: 5px solid #9b59b6;
+        }
+        .q-header { font-size: 0.9em; color: #7f8c8d; font-weight: bold; margin-bottom: 10px; text-transform: uppercase;}
+        .q-word { font-size: 2.5em; font-weight: bold; color: #2c3e50; margin-bottom: 20px; text-align: center; }
+        
+        /* Lưới đáp án */
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 600px) { .options { grid-template-columns: 1fr; } }
+        
+        .opt-btn { 
+            padding: 15px; font-size: 1.05em; border: 2px solid #e0e6ed; 
+            border-radius: 8px; background: #fff; cursor: pointer; 
+            transition: 0.2s; text-align: center; font-weight: 500; color: #34495e;
+        }
+        .opt-btn:hover:not(:disabled) { border-color: #8e44ad; background: #f4ecf7; }
+        .opt-btn:disabled { cursor: default; }
+        
+        /* Màu sắc khi Chọn Đúng / Sai */
+        .opt-btn.correct { background: #d4edda; border-color: #28a745; color: #155724; }
+        .opt-btn.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+        
+        /* Hộp giải thích */
+        .explanation { 
+            margin-top: 20px; padding: 15px; border-radius: 8px; 
+            background: #fdfefe; border-left: 5px solid #e67e22; line-height: 1.6;
+            animation: fadeIn 0.4s ease-in-out;
+            font-size: 0.95em;
+        }
+        .explanation strong { color: #d35400; font-size: 1.1em;}
+        .explanation .meaning { margin-bottom: 10px; color: #34495e; }
+        
+        /* Label Hán Việt tách chữ */
+        .han-viet-box {
+            display: block; background: #fef9e7; color: #b9770e; 
+            padding: 12px; border-radius: 5px; font-size: 0.95em; 
+            margin-top: 10px; border: 1px solid #f5b041;
+        }
+        .han-viet-box span { font-weight: bold; color: #d35400; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Bài tập Trắc nghiệm: 50 Từ vựng<br> Chủ đề: Văn hóa, K-Pop, Nghệ thuật & Lịch sử</h1>
+    <div class="score-banner" id="score-text">Điểm: 0 / 0 (Đã làm: 0/50)</div>
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+// Dữ liệu 50 từ vựng với giải thích bóc tách Hán Hàn/Thuần Hàn/Ngoại lai
+const vocabList = [
+    // 1. Phim ảnh & K-Pop
+    { kr: "악령", vn: "Ác linh, linh hồn xấu", detail: "Chỉ những linh hồn tà ác, ma quỷ thường xuất hiện trong phim kinh dị.", han: "<span>악</span> (Ác: xấu xa/độc ác) + <span>령</span> (Linh: linh hồn) ➔ Linh hồn xấu xa." },
+    { kr: "퇴치하다", vn: "Tiêu diệt, trừ khử", detail: "Đánh đuổi và tiêu diệt ma quỷ, dịch bệnh hoặc cái xấu.", han: "<span>퇴</span> (Thoái: lùi lại/đẩy lùi) + <span>치</span> (Trị: cai trị/giải quyết) ➔ Đẩy lùi và tiêu diệt." },
+    { kr: "직설적이다", vn: "Thẳng thắn, trực diện", detail: "Cách nói chuyện đi thẳng vào vấn đề, không vòng vo.", han: "<span>직</span> (Trực: thẳng) + <span>설</span> (Thuyết: nói) + <span>적</span> (Đích: mang tính) ➔ Tính nói thẳng." },
+    { kr: "위협하다", vn: "Đe dọa", detail: "Gây áp lực, dọa dẫm làm cho người khác sợ hãi.", han: "<span>위</span> (Uy: uy quyền/sức mạnh) + <span>협</span> (Hiếp: ép buộc) ➔ Dùng sức mạnh ép buộc, đe dọa." },
+    { kr: "방어막", vn: "Màn chắn bảo vệ, lá chắn", detail: "Lớp màng bảo vệ vật lý hoặc phép thuật (trong phim/game).", han: "<span>방</span> (Phòng: phòng bị) + <span>어</span> (Ngự: chống đỡ) + <span>막</span> (Mạc: tấm màng/rèm) ➔ Màn phòng thủ." },
+    { kr: "메인 보컬", vn: "Hát chính", detail: "Thành viên đảm nhận giọng hát chính trong nhóm nhạc K-pop (viết tắt là 메보).", han: "🎤 <span>Từ mượn tiếng Anh:</span> Main Vocal." },
+    { kr: "막내", vn: "Thành viên út, em út", detail: "Người nhỏ tuổi nhất trong một gia đình hoặc một nhóm nhạc.", han: "🌱 <span>Từ thuần Hàn:</span> Người sinh ra cuối cùng." },
+    { kr: "무찌르다", vn: "Đánh bại, tiêu diệt", detail: "Dùng sức mạnh để đánh ngã, triệt hạ kẻ thù.", han: "🌱 <span>Từ thuần Hàn.</span>" },
+    { kr: "청량하다", vn: "Tươi mát, trong trẻo", detail: "Khái niệm (concept) K-pop chỉ sự trẻ trung, mát mẻ, sảng khoái.", han: "<span>청</span> (Thanh: trong xanh) + <span>량</span> (Lương: mát mẻ) ➔ Sự mát mẻ, trong trẻo." },
+    { kr: "대립되다", vn: "Đối lập, tương phản", detail: "Đứng ở hai phía trái ngược nhau, mâu thuẫn nhau.", han: "<span>대</span> (Đối: đối mặt) + <span>립</span> (Lập: đứng) ➔ Đứng đối mặt, trái ngược nhau." },
+
+    // 2. Văn hóa & Tín ngưỡng dân gian
+    { kr: "무속신앙", vn: "Tín ngưỡng pháp sư", detail: "Niềm tin vào pháp sư (Shamanism), cúng bái thần linh truyền thống.", han: "<span>무</span> (Vu: pháp sư) + <span>속</span> (Tục: phong tục) + <span>신</span> (Tín: tin) + <span>앙</span> (Ngưỡng: hướng về) ➔ Tín ngưỡng thờ pháp sư." },
+    { kr: "중재자", vn: "Người trung gian", detail: "Người đứng ở giữa để hòa giải hoặc kết nối (giữa người và thần).", han: "<span>중</span> (Trung: ở giữa) + <span>재</span> (Tài: phán quyết) + <span>자</span> (Giả: người) ➔ Người hòa giải." },
+    { kr: "미스테리어스하다", vn: "Bí ẩn, huyền bí", detail: "Chứa đựng những điều kỳ bí không thể giải thích.", han: "🔮 <span>Từ mượn tiếng Anh:</span> Mysterious + 하다." },
+    { kr: "신벌", vn: "Sự trừng phạt của thần linh", detail: "Hình phạt do bề trên, thần linh giáng xuống.", han: "<span>신</span> (Thần: thần linh) + <span>벌</span> (Phạt: hình phạt) ➔ Hình phạt của thần." },
+    { kr: "인간적이다", vn: "Có tính người, đời thường", detail: "Đậm chất con người, có tình cảm, gần gũi.", han: "<span>인</span> (Nhân: người) + <span>간</span> (Gian: cõi đời) + <span>적</span> (Đích: mang tính) ➔ Thuộc về đời thường." },
+    { kr: "굿", vn: "Nghi lễ cúng bái", detail: "Nghi lễ nhảy múa, hát xướng do pháp sư (Mudang) thực hiện để gọi hồn, giải hạn.", han: "🌱 <span>Từ thuần Hàn.</span>" },
+    { kr: "저승사자", vn: "Thần chết, sứ giả địa ngục", detail: "Nhân vật mặc áo đen đến dẫn linh hồn người chết về âm phủ.", han: "<span>저승</span> (Thuần Hàn: cõi âm) + <span>사</span> (Sứ: sai phái) + <span>자</span> (Giả: người) ➔ Người được phái đến cõi âm." },
+    { kr: "팔자", vn: "Số phận, vận mệnh", detail: "Định mệnh của con người sinh ra đã được sắp đặt.", han: "<span>팔</span> (Bát: số tám) + <span>자</span> (Tự: chữ) ➔ Bát tự (8 chữ ghi năm, tháng, ngày, giờ sinh)." },
+    { kr: "당산나무", vn: "Cây thần의 làng", detail: "Cây cổ thụ to lớn ở đầu làng, được cho là có thần linh trú ngụ.", han: "<span>당산</span> (Đường sơn: thần bảo hộ làng) + <span>나무</span> (Thuần Hàn: cây) ➔ Cây thần linh." },
+    { kr: "소원", vn: "Ước nguyện, mong muốn", detail: "Điều mà một người tha thiết cầu xin hoặc mong đợi.", han: "<span>소</span> (Sở: nơi/điều) + <span>원</span> (Nguyện: mong muốn) ➔ Điều mong muốn." },
+
+    // 3. Nghệ thuật & Truyền thống
+    { kr: "일월오봉도", vn: "Tranh Nhật Nguyệt Ngũ Nhạc", detail: "Bức tranh mặt trời, mặt trăng và 5 ngọn núi, biểu tượng của hoàng gia Joseon.", han: "<span>일</span> (Nhật) + <span>월</span> (Nguyệt) + <span>오</span> (Ngũ) + <span>봉</span> (Phong: đỉnh núi) + <span>도</span> (Đồ: tranh)." },
+    { kr: "어좌", vn: "Ngai vàng của vua", detail: "Ghế ngồi dành riêng cho vua chúa trong cung điện.", han: "<span>어</span> (Ngự: thuộc về vua) + <span>좌</span> (Tọa: chỗ ngồi) ➔ Chỗ vua ngồi." },
+    { kr: "풍요롭다", vn: "Phong phú, màu mỡ", detail: "Sự dư dả, sung túc về của cải hoặc mùa màng.", han: "<span>풍</span> (Phong: dồi dào) + <span>요</span> (Nhiêu: thừa thãi) + <span>롭다</span> (Đuôi thuần Hàn)." },
+    { kr: "패턴 / 무늬", vn: "Hoa văn, họa tiết", detail: "Những hình vẽ trang trí lặp đi lặp lại trên vải, gốm sứ.", han: "🎨 <span>패턴</span> (Anh: Pattern) / <span>무늬</span> (Từ thuần Hàn)." },
+    { kr: "노리개", vn: "Norigae (phụ kiện Hanbok)", detail: "Đồ trang trí tết dây lụa đeo trước ngực hoặc thắt lưng của phụ nữ Hàn.", han: "🌱 <span>Từ thuần Hàn:</span> Nghĩa gốc là đồ chơi/vật trang trí." },
+    { kr: "민화", vn: "Tranh dân gian", detail: "Tranh vẽ truyền thống của dân thường, mang ý nghĩa chúc phúc, xua đuổi tà ma.", han: "<span>민</span> (Dân: nhân dân) + <span>화</span> (Họa: bức tranh) ➔ Tranh của người dân." },
+    { kr: "권력자", vn: "Người có quyền lực", detail: "Kẻ nắm giữ sức mạnh, quyền thế trong xã hội.", han: "<span>권</span> (Quyền: quyền hạn) + <span>력</span> (Lực: sức mạnh) + <span>자</span> (Giả: người)." },
+    { kr: "해태", vn: "Kỳ lân Hae-tae", detail: "Linh vật huyền thoại có khả năng phân biệt thiện ác và ngăn chặn hỏa hoạn.", han: "<span>해태</span> (Giải trãi): Linh vật trừ tà trong thần thoại." },
+    { kr: "단청", vn: "Họa tiết kiến trúc đa sắc", detail: "Nghệ thuật sơn vẽ hoa văn nhiều màu (xanh, đỏ) lên gỗ đền chùa, cung điện.", han: "<span>단</span> (Đan: màu đỏ) + <span>청</span> (Thanh: màu xanh) ➔ Trang trí màu xanh đỏ." },
+    { kr: "기와", vn: "Ngói (trong nhà Hanok)", detail: "Vật liệu làm bằng đất nung dùng để lợp mái nhà truyền thống.", han: "🌱 <span>Từ thuần Hàn.</span>" },
+
+    // 4. Vũ khí cổ truyền
+    { kr: "사인검", vn: "Tứ Nhân Kiếm", detail: "Thanh kiếm rèn vào thời điểm đặc biệt mang ý nghĩa tâm linh trừ tà ma.", han: "<span>사</span> (Tứ: 4) + <span>인</span> (Nhân: Dần/Hổ) + <span>검</span> (Kiếm) ➔ Kiếm rèn năm Dần, tháng Dần, ngày Dần, giờ Dần." },
+    { kr: "주술적", vn: "Mang tính bùa chú", detail: "Sử dụng phép thuật, câu chú để đạt được mục đích tâm linh.", han: "<span>주</span> (Chú: thần chú) + <span>술</span> (Thuật: phép thuật) + <span>적</span> (Đích: mang tính)." },
+    { kr: "효율적", vn: "Tính hiệu quả", detail: "Sự hữu dụng, đạt kết quả tốt nhất với ít công sức nhất.", han: "<span>효</span> (Hiệu: kết quả) + <span>율</span> (Suất: tỉ lệ) + <span>적</span> (Đích: mang tính)." },
+    { kr: "곡도", vn: "Kiếm cong", detail: "Loại đao, kiếm có lưỡi được rèn uốn cong.", han: "<span>곡</span> (Khúc: cong) + <span>도</span> (Đao: kiếm 1 lưỡi)." },
+    { kr: "날렵하다", vn: "Nhanh nhẹn, sắc sảo", detail: "Cơ thể thon gọn, động tác linh hoạt và nhanh nhạy.", han: "🌱 <span>Từ thuần Hàn.</span>" },
+    { kr: "신칼", vn: "Thần Đao", detail: "Dao/kiếm mà các pháp sư sử dụng khi thực hiện nghi lễ (굿).", han: "<span>신</span> (Thần: thần linh) + <span>칼</span> (Thuần Hàn: dao/kiếm)." },
+    { kr: "무디다", vn: "Cùn, không sắc", detail: "Lưỡi dao bị mòn, hoặc chỉ người lờ đờ, kém nhạy bén.", han: "🌱 <span>Từ thuần Hàn.</span>" },
+    { kr: "암살", vn: "Ám sát", detail: "Sự sát hại lén lút, bí mật.", han: "<span>암</span> (Ám: tối tăm/lén lút) + <span>살</span> (Sát: giết)." },
+    { kr: "수련하다", vn: "Tu luyện, rèn luyện", detail: "Mài dũa cả thể chất lẫn tinh thần.", han: "<span>수</span> (Tu: sửa đổi/tu tâm) + <span>련</span> (Luyện: rèn dũa)." },
+    { kr: "도장", vn: "Võ đường, nơi tập luyện", detail: "Nơi học võ thuật hoặc rèn luyện đạo lý.", han: "<span>도</span> (Đạo: con đường/đạo lý) + <span>장</span> (Tràng/Trường: nơi chốn)." },
+
+    // 5. Thành ngữ & Biểu hiện đặc biệt
+    { kr: "맥을 못 추리다", vn: "Không thể chống cự, yếu thế", detail: "Bị mất hết sức lực, hoàn toàn lép vế trước đối thủ.", han: "<span>맥</span> (Mạch: sức lực/mạch máu) + <span>못 추리다</span> (Thuần Hàn: Không gượng dậy nổi)." },
+    { kr: "기대를 안 하다", vn: "Không kỳ vọng", detail: "Không trông mong điều gì sẽ xảy ra.", han: "<span>기</span> (Kỳ: đợi) + <span>대</span> (Đãi: chờ) + <span>안 하다</span> (Không làm)." },
+    { kr: "말 그대로", vn: "Đúng như nghĩa đen", detail: "Theo đúng từng chữ của câu nói, không có ẩn ý.", han: "🌱 <span>Từ thuần Hàn:</span> 말 (Lời nói) + 그대로 (Cứ như thế)." },
+    { kr: "갖다 바치다", vn: "Dâng nộp, cống nạp", detail: "Đem đồ đạc, tiền bạc dâng lên cho người trên hoặc kẻ có quyền.", han: "🌱 <span>Từ thuần Hàn:</span> 갖다 (Đem đi) + 바치다 (Dâng lên)." },
+    { kr: "잠재우다", vn: "Làm cho yên vị, dập tắt", detail: "Nghĩa đen là ru ngủ. Nghĩa bóng là dập tắt tin đồn, làm dịu vấn đề.", han: "🌱 <span>Từ thuần Hàn:</span> 잠 (Giấc ngủ) + 재우다 (Làm cho ngủ)." },
+    { kr: "신년운세", vn: "Xem bói đầu năm", detail: "Đoán vận mệnh, những việc sẽ xảy ra trong năm mới.", han: "<span>신</span> (Tân: mới) + <span>년</span> (Niên: năm) + <span>운</span> (Vận: vận mệnh) + <span>세</span> (Thế: tình hình)." },
+    { kr: "소통하다", vn: "Giao tiếp, tương tác", detail: "Việc nói chuyện, thấu hiểu lẫn nhau (rất hay dùng với idol & fan).", han: "<span>소</span> (Sơ: khai thông) + <span>통</span> (Thông: thông suốt) ➔ Hiểu ý nhau." },
+    { kr: "댕청하다", vn: "Ngốc nghếch đáng yêu", detail: "Từ lóng trên mạng, ý chỉ sự ngốc nghếch nhưng trông giống cún con dễ thương.", han: "🐶 <span>Từ lóng (Slang):</span> 댕 (Nhìn giống chữ 멍) + 청하다 (Từ 멍청하다: ngốc nghếch)." },
+    { kr: "시니컬하다", vn: "Lạnh lùng, hoài nghi", detail: "Thái độ không tin tưởng, hay mỉa mai, lạnh lùng.", han: "😒 <span>Từ mượn tiếng Anh:</span> Cynical + 하다." },
+    { kr: "뜬금없다", vn: "Bất ngờ, đường đột", detail: "Đang bình상 tự nhiên xuất hiện hoặc nói một điều không liên quan.", han: "🌱 <span>Từ thuần Hàn:</span> 뜬 (Nổi lên) + 금 (Giá cả) + 없다 (Không có) ➔ Không có căn cứ báo trước." }
+];
+
+// Trộn mảng 50 từ (Shuffle toàn bộ)
+vocabList.sort(() => 0.5 - Math.random());
+
+// Tạo cấu trúc câu hỏi có xáo trộn 4 đáp án
+const quizData = vocabList.map((item, index) => {
+    // Rút ngẫu nhiên 3 đáp án sai từ danh sách gốc
+    let pool = vocabList.filter((_, i) => i !== index);
+    pool.sort(() => 0.5 - Math.random());
+    let distractors = [pool[0].vn, pool[1].vn, pool[2].vn];
+    
+    // Gộp đáp án đúng vào và xáo trộn lại
+    let options = [...distractors, item.vn];
+    options.sort(() => 0.5 - Math.random());
+    
+    return {
+        kr: item.kr,
+        options: options,
+        correctIndex: options.indexOf(item.vn),
+        answerText: item.vn,
+        detail: item.detail,
+        han: item.han
+    };
+});
+
+let score = 0;
+let answeredCount = 0;
+const container = document.getElementById('quiz-container');
+
+// Hàm render 50 câu hỏi
+function renderQuiz() {
+    let html = '';
+    quizData.forEach((q, qIndex) => {
+        html += `
+        <div class="question-card" id="q-card-${qIndex}">
+            <div class="q-header">Câu ${qIndex + 1} / 50</div>
+            <div class="q-word">${q.kr}</div>
+            <div class="options" id="opts-${qIndex}">
+                ${q.options.map((opt, oIndex) => `
+                    <button class="opt-btn" onclick="checkAns(${qIndex}, ${oIndex}, this)">${opt}</button>
+                `).join('')}
+            </div>
+            <div class="explanation" id="exp-${qIndex}" style="display:none;">
+                <strong>Đáp án đúng: ${q.answerText}</strong>
+                <div class="meaning"><em>Giải nghĩa:</em> ${q.detail}</div>
+                <div class="han-viet-box">🔍 Phân tích: ${q.han}</div>
+            </div>
+        </div>
+        `;
+    });
+    container.innerHTML = html;
+}
+
+// Xử lý logic khi bấm chọn đáp án
+function checkAns(qIndex, selectedIndex, btnElement) {
+    const q = quizData[qIndex];
+    const optionsDiv = document.getElementById(`opts-${qIndex}`);
+    const buttons = optionsDiv.querySelectorAll('.opt-btn');
+    
+    // Khóa các nút lại
+    buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.correctIndex) {
+            btn.classList.add('correct');
+        } else if (idx === selectedIndex) {
+            btn.classList.add('wrong');
+        }
+    });
+    
+    // Cập nhật điểm
+    answeredCount++;
+    if (selectedIndex === q.correctIndex) {
+        score++;
+    }
+    
+    document.getElementById('score-text').innerText = `Điểm: ${score} / ${answeredCount} (Đã làm: ${answeredCount}/50)`;
+    
+    // Mở khung giải thích Hán Hàn
+    document.getElementById(`exp-${qIndex}`).style.display = 'block';
+}
+
+// Chạy script
+window.onload = renderQuiz;
+</script>
+
+</body>
+</html>
